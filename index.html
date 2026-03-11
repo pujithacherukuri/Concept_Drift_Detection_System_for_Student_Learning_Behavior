@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DriftLens — Learning Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+:root{
+  --font:"DM Sans","Söhne",ui-sans-serif,system-ui,sans-serif;
+  --mono:"DM Mono","JetBrains Mono",monospace;
+  --bg:#f7f8fa;
+  --bg2:#ffffff;
+  --surface:#ffffff;
+  --surface2:#f0f2f5;
+  --border:#e4e7ed;
+  --border2:#d0d5de;
+  --ink:#0d1117;
+  --ink-mid:#4a5568;
+  --ink-muted:#8a95a3;
+  --accent:#2563eb;
+  --accent-d:rgba(37,99,235,0.08);
+  --accent-m:rgba(37,99,235,0.15);
+  --teal:#0891b2;
+  --teal-d:rgba(8,145,178,0.08);
+  --amber:#d97706;
+  --amber-d:rgba(217,119,6,0.08);
+  --red:#dc2626;
+  --red-d:rgba(220,38,38,0.08);
+  --green:#16a34a;
+  --green-d:rgba(22,163,74,0.08);
+  --violet:#7c3aed;
+  --violet-d:rgba(124,58,237,0.08);
+  --r:8px;--rm:12px;--rl:16px;
+  --sw:252px;--th:58px;
+  --shadow:0 1px 8px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);
+  --shadow-md:0 4px 20px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.04);
+  --shadow-lg:0 16px 48px rgba(0,0,0,.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14.5px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ─── AUTH ──────────────────────────────────────────────── */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);position:relative;padding:20px}
+.auth-wrap::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(37,99,235,0.06),transparent);
+  pointer-events:none}
+.auth-card{display:grid;grid-template-columns:420px 1fr;width:min(840px,100%);
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+  animation:slideUp .4s cubic-bezier(.16,1,.3,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.auth-panel{background:linear-gradient(145deg,#0f172a 0%,#1e293b 100%);
+  padding:52px 44px;display:flex;flex-direction:column;gap:32px;position:relative;overflow:hidden}
+.auth-panel::before{content:'';position:absolute;top:-80px;right:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,.15),transparent 70%);pointer-events:none}
+.auth-panel::after{content:'';position:absolute;bottom:-60px;left:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(8,145,178,.1),transparent 70%);pointer-events:none}
+.auth-logo{font-size:1.7rem;font-weight:700;letter-spacing:-.04em;color:#fff;position:relative;z-index:1}
+.auth-logo span{color:#60a5fa}
+.auth-tagline{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.35);margin-top:2px;font-weight:500}
+.auth-quote{font-size:.92rem;color:rgba(255,255,255,.55);line-height:1.8;
+  border-left:2px solid rgba(96,165,250,.4);padding-left:14px;position:relative;z-index:1}
+.auth-features{display:flex;flex-direction:column;gap:11px;position:relative;z-index:1}
+.af{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:rgba(255,255,255,.45);line-height:1.5}
+.af-dot{width:5px;height:5px;border-radius:50%;background:#60a5fa;flex-shrink:0;margin-top:5px}
+
+.auth-form{padding:48px 44px;display:flex;flex-direction:column;justify-content:center;background:var(--surface)}
+.auth-title{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;color:var(--ink);margin-bottom:4px}
+.auth-sub{font-size:.87rem;color:var(--ink-muted);margin-bottom:26px}
+.rtoggle{display:flex;gap:6px;margin-bottom:22px;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r);padding:4px}
+.rbtn{flex:1;padding:8px 12px;background:transparent;border:none;border-radius:6px;
+  color:var(--ink-muted);font-family:var(--font);font-size:.82rem;font-weight:500;
+  cursor:pointer;transition:all .16s;display:flex;align-items:center;justify-content:center;gap:6px}
+.rbtn:hover{color:var(--ink)}
+.rbtn.on{background:var(--surface);color:var(--accent);box-shadow:var(--shadow);font-weight:600}
+.field{margin-bottom:14px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.flbl{display:block;font-size:.68rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-muted);margin-bottom:6px}
+.finput{width:100%;padding:9.5px 13px;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--ink);font-family:var(--font);font-size:.93rem;
+  outline:none;transition:all .15s}
+.finput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-d);background:#fff}
+.finput::placeholder{color:var(--ink-muted)}
+.btn-p{width:100%;padding:11px 20px;background:var(--accent);border:none;border-radius:var(--r);
+  color:#fff;font-family:var(--font);font-size:.92rem;font-weight:600;cursor:pointer;
+  transition:all .18s;letter-spacing:.01em;margin-top:6px}
+.btn-p:hover{background:#1d4ed8;box-shadow:0 4px 20px rgba(37,99,235,.35)}
+.btn-p:active{transform:scale(.99)}
+.alink{margin-top:14px;text-align:center;font-size:.84rem;color:var(--ink-muted)}
+.alink a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.alink a:hover{text-decoration:underline}
+.aerr{background:var(--red-d);border:1px solid rgba(220,38,38,.2);border-radius:var(--r);
+  padding:9px 13px;font-size:.83rem;color:var(--red);margin-bottom:12px}
+.aok{background:var(--green-d);border:1px solid rgba(22,163,74,.2);border-radius:var(--r);
+  padding:9px 13px;font-size:.83rem;color:var(--green);margin-bottom:12px}
+
+/* ─── APP SHELL ───────────────────────────────────────── */
+.shell{display:flex;min-height:100vh;background:var(--bg)}
+.sb{width:var(--sw);min-height:100vh;background:var(--surface);
+  border-right:1px solid var(--border);position:fixed;left:0;top:0;bottom:0;
+  display:flex;flex-direction:column;z-index:200;box-shadow:var(--shadow)}
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sb-logo{font-size:1.28rem;font-weight:700;letter-spacing:-.04em;color:var(--ink)}
+.sb-logo span{color:var(--accent)}
+.sb-ver{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);margin-top:2px}
+.sb-user{margin:12px 10px 4px;padding:10px 12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:var(--rm);display:flex;align-items:center;gap:10px}
+.sb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;font-weight:700;flex-shrink:0;color:#fff}
+.sb-nm{font-size:.86rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-rl{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);margin-top:1px}
+.sb-sec{padding:14px 18px 5px;font-size:.6rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-muted);font-weight:600}
+.nv{display:flex;align-items:center;gap:10px;padding:8px 18px;margin:1px 8px;
+  border-radius:var(--r);cursor:pointer;transition:all .13s;
+  font-size:.875rem;color:var(--ink-mid);user-select:none;position:relative;font-weight:500}
+.nv:hover{background:var(--bg);color:var(--ink)}
+.nv.on{background:var(--accent-d);color:var(--accent);font-weight:600}
+.nv.on::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:3px;height:16px;background:var(--accent);border-radius:0 2px 2px 0}
+.nv-ic{width:18px;text-align:center;font-size:.88rem;flex-shrink:0}
+.nv-badge{margin-left:auto;background:var(--red);color:#fff;
+  font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:99px}
+.sb-bot{margin-top:auto;padding:12px 14px;border-top:1px solid var(--border)}
+.status{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--ink-muted);margin-bottom:6px}
+.sdot{width:6px;height:6px;border-radius:50%;animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.logout{width:100%;padding:8px 12px;background:transparent;border:1px solid var(--border);
+  border-radius:var(--r);color:var(--ink-muted);font-family:var(--font);font-size:.8rem;
+  cursor:pointer;transition:all .15s;text-align:left;display:flex;align-items:center;gap:6px}
+.logout:hover{background:var(--red-d);border-color:rgba(220,38,38,.3);color:var(--red)}
+
+/* Main area */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:var(--th);background:rgba(255,255,255,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;padding:0 28px;gap:14px}
+.tb-ey{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);line-height:1}
+.tb-tt{font-size:1.1rem;font-weight:700;color:var(--ink);letter-spacing:-.025em}
+.tb-time{font-size:.7rem;color:var(--ink-muted);font-family:var(--mono);margin-left:auto}
+.rfbtn{padding:6px 14px;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--ink-mid);font-family:var(--font);font-size:.8rem;
+  cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-weight:500}
+.rfbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-d)}
+.content{padding:24px 28px 80px;flex:1}
+.ph{margin-bottom:22px}
+.ph h1{font-size:1.55rem;font-weight:700;color:var(--ink);letter-spacing:-.03em}
+.ph-rule{width:28px;height:3px;background:var(--accent);margin:8px 0;border-radius:2px}
+.ph-sub{font-size:.86rem;color:var(--ink-muted)}
+
+/* ─── COMPONENTS ─────────────────────────────────────── */
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kgrid.k3{grid-template-columns:repeat(3,1fr)}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rm);
+  padding:18px 18px 15px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s;
+  box-shadow:var(--shadow)}
+.kcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.kcard::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rm) var(--rm) 0 0}
+.kt::after{background:var(--accent)}.ka::after{background:var(--amber)}
+.kr::after{background:var(--red)}.kg::after{background:var(--green)}.kv::after{background:var(--violet)}
+.kg-ico{position:absolute;right:15px;top:14px;font-size:1.3rem;opacity:.12}
+.kg-lbl{font-size:.63rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:7px}
+.kg-val{font-size:2rem;font-weight:700;line-height:1;color:var(--ink);letter-spacing:-.04em}
+.kg-sub{font-size:.74rem;color:var(--ink-muted);margin-top:4px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rm);
+  overflow:hidden;box-shadow:var(--shadow)}
+.card-hd{padding:13px 18px 11px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.card-tt{font-size:.88rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px;letter-spacing:-.01em}
+.ci{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.ci-t{background:var(--teal-d)}.ci-a{background:var(--amber-d)}.ci-r{background:var(--red-d)}
+.ci-g{background:var(--green-d)}.ci-v{background:var(--violet-d)}.ci-b{background:var(--accent-d)}
+.card-body{padding:16px 18px}
+
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;
+  font-size:.61rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid}
+.bt{background:var(--teal-d);color:var(--teal);border-color:rgba(8,145,178,.25)}
+.ba{background:var(--amber-d);color:var(--amber);border-color:rgba(217,119,6,.25)}
+.br{background:var(--red-d);color:var(--red);border-color:rgba(220,38,38,.25)}
+.bg{background:var(--green-d);color:var(--green);border-color:rgba(22,163,74,.25)}
+.bv{background:var(--violet-d);color:var(--violet);border-color:rgba(124,58,237,.25)}
+.bb{background:var(--accent-d);color:var(--accent);border-color:rgba(37,99,235,.25)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.g73{display:grid;grid-template-columns:7fr 3fr;gap:14px;margin-top:14px}
+.g64{display:grid;grid-template-columns:6fr 4fr;gap:14px;margin-top:14px}
+
+.fb{padding:11px 14px;border-radius:var(--r);display:flex;gap:10px;align-items:flex-start;
+  font-size:.84rem;line-height:1.65;margin-bottom:9px}
+.fb.fd{background:var(--red-d);border-left:3px solid var(--red);color:var(--red)}
+.fb.fw{background:var(--amber-d);border-left:3px solid var(--amber);color:var(--amber)}
+.fb.fs{background:var(--green-d);border-left:3px solid var(--green);color:var(--green)}
+.fb.fi{background:var(--accent-d);border-left:3px solid var(--accent);color:var(--accent)}
+
+.srow{display:flex;align-items:center;gap:11px;padding:10px 0;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;border-radius:var(--r)}
+.srow:last-child{border-bottom:none}
+.srow:hover{background:var(--bg);margin:0 -6px;padding:10px 6px}
+.sav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.9rem;color:#fff;flex-shrink:0}
+.snm{font-size:.88rem;font-weight:600;color:var(--ink);min-width:80px}
+.sid{font-size:.67rem;color:var(--ink-muted);font-family:var(--mono)}
+.btrk{flex:1;height:4px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bfll{height:100%;border-radius:99px;transition:width .9s ease}
+.ssc{font-size:.83rem;min-width:42px;text-align:right;font-family:var(--mono);font-weight:500}
+
+.alrt{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.alrt:last-child{border-bottom:none}
+.adot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.adr{background:var(--red)}
+.ada{background:var(--amber)}
+.asid{font-size:.85rem;font-weight:600;color:var(--ink)}
+.amsg{font-size:.79rem;color:var(--ink-mid);line-height:1.5;margin-top:2px}
+.atm{font-size:.68rem;color:var(--ink-muted);margin-top:2px;font-family:var(--mono)}
+
+.trow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)}
+.trow:last-child{border-bottom:none}
+.tnm{font-size:.86rem;color:var(--ink);flex:1}
+.ttrk{width:110px;height:4px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.tfll{height:100%;border-radius:99px}
+.tpct{font-size:.78rem;color:var(--ink-muted);min-width:34px;text-align:right;font-family:var(--mono)}
+
+.sel{padding:7px 28px 7px 11px;background:var(--bg)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M1 1l3.5 3L8 1' stroke='%238a95a3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+  no-repeat right 9px center;
+  border:1px solid var(--border);border-radius:var(--r);color:var(--ink);
+  font-family:var(--font);font-size:.87rem;appearance:none;cursor:pointer;outline:none;transition:border-color .15s}
+.sel:focus{border-color:var(--accent)}
+
+.skel{background:linear-gradient(90deg,var(--surface2) 25%,var(--border) 50%,var(--surface2) 75%);
+  background-size:200% 100%;animation:shim 1.5s infinite;border-radius:var(--r)}
+@keyframes shim{0%{background-position:200%}100%{background-position:-200%}}
+.empty{text-align:center;padding:36px 20px;color:var(--ink-muted);font-size:.86rem}
+
+/* Quiz */
+.qopt{padding:12px 15px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+  cursor:pointer;transition:all .15s;font-size:.9rem;color:var(--ink-mid);
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:500}
+.qopt:hover{border-color:var(--accent);color:var(--ink);background:var(--accent-d)}
+.qopt.qs{background:var(--accent-d);border-color:var(--accent);color:var(--accent)}
+.qopt.qok{background:var(--green-d);border-color:rgba(22,163,74,.4);color:var(--green)}
+.qopt.qwrong{background:var(--red-d);border-color:rgba(220,38,38,.4);color:var(--red)}
+.qkey{width:24px;height:24px;border-radius:5px;background:var(--surface);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--border);
+  font-size:.7rem;font-weight:700;font-family:var(--mono)}
+.qbtn{padding:9.5px 24px;background:var(--accent);border:none;border-radius:var(--r);
+  color:#fff;font-family:var(--font);font-size:.89rem;font-weight:600;cursor:pointer;transition:all .18s}
+.qbtn:hover{background:#1d4ed8}
+.qbtn:disabled{opacity:.35;cursor:not-allowed}
+.qbtn-g{padding:9px 18px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--ink-mid);font-family:var(--font);font-size:.87rem;cursor:pointer;transition:all .15s;font-weight:500}
+.qbtn-g:hover{border-color:var(--accent);color:var(--accent)}
+.qprog{height:3px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:20px}
+.qprog-f{height:100%;background:var(--accent);transition:width .4s ease}
+.timer-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+  background:var(--bg);border:1px solid var(--border);border-radius:99px;
+  font-family:var(--mono);font-size:.76rem;color:var(--ink-muted)}
+
+/* Quiz cards */
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rm);
+  padding:18px;box-shadow:var(--shadow);transition:all .18s;cursor:pointer}
+.quiz-card:hover{border-color:var(--accent);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.quiz-card.expired{opacity:.55;cursor:not-allowed}
+.quiz-card.completed{border-color:rgba(22,163,74,.3)}
+.qc-domain{font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-muted);margin-bottom:8px}
+.qc-title{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:10px;letter-spacing:-.02em}
+.qc-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qc-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;
+  background:var(--bg);border:1px solid var(--border);border-radius:99px;
+  font-size:.71rem;color:var(--ink-muted)}
+.qc-act{margin-top:14px;display:flex;align-items:center;justify-content:space-between}
+.btn-sm{padding:7px 16px;background:var(--accent);border:none;border-radius:var(--r);
+  color:#fff;font-family:var(--font);font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-sm:hover{background:#1d4ed8}
+.btn-sm.outline{background:transparent;color:var(--ink-mid);border:1px solid var(--border)}
+.btn-sm.outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm:disabled{opacity:.4;cursor:not-allowed}
+
+/* Drill-down */
+.dd-student-select{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.dd-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rm);
+  overflow:hidden;box-shadow:var(--shadow)}
+.model-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;
+  border-bottom:1px solid var(--border)}
+.model-row:last-child{border-bottom:none}
+.model-name{font-size:.84rem;font-weight:600;color:var(--ink)}
+.model-lib{font-size:.68rem;color:var(--ink-muted);font-family:var(--mono)}
+.model-score{font-size:.92rem;font-weight:700;font-family:var(--mono)}
+.model-bar-wrap{flex:1;margin:0 12px;height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.model-bar{height:100%;border-radius:99px;transition:width .8s ease}
+
+/* Gauge */
+.gwrap{position:relative;display:flex;align-items:center;justify-content:center}
+.gctr{position:absolute;text-align:center;top:54%;transform:translateY(-50%)}
+.gval{font-size:1.8rem;font-weight:700;line-height:1;letter-spacing:-.04em}
+.glbl{font-size:.6rem;color:var(--ink-muted);letter-spacing:.09em;text-transform:uppercase;margin-top:2px}
+
+/* Table */
+.rtbl{width:100%;border-collapse:collapse;font-size:.81rem}
+.rtbl th{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);
+  padding:9px 14px;text-align:left;background:var(--bg);border-bottom:1px solid var(--border)}
+.rtbl td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--ink-mid);
+  line-height:1.5;vertical-align:top}
+.rtbl tr:last-child td{border-bottom:none}
+.rtbl tr:hover td{background:rgba(37,99,235,.02)}
+.rid{font-family:var(--mono);font-size:.72rem;color:var(--accent)}
+
+@media(max-width:1100px){.kgrid{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){.auth-card{grid-template-columns:1fr}.auth-panel{display:none}.main{margin-left:0}.sb{display:none}.g2,.g3,.g73,.g64{grid-template-columns:1fr}.kgrid{grid-template-columns:1fr 1fr}.content{padding:14px 14px 60px}}
+@media(max-width:480px){.kgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback} = React;
+const API = 'http://localhost:8000';
+
+/* ─── PALETTE ─────────────────────────────────────────── */
+const PAL = ['#2563eb','#0891b2','#7c3aed','#d97706','#16a34a','#dc2626','#0f766e','#9333ea'];
+const rc  = s => s>=0.7?'#dc2626':s>=0.4?'#d97706':'#16a34a';
+const rl  = s => s>=0.7?'Significant Drift':s>=0.4?'Early Warning':'Stable';
+const rb  = s => s>=0.7?'br':s>=0.4?'ba':'bg';
+
+/* ─── CHART HELPERS ───────────────────────────────────── */
+const CREG = {};
+const lf = {color:'#8a95a3',font:{size:11,family:"'DM Sans',sans-serif"},boxWidth:8,padding:8};
+const sx = (l='')=>({title:{display:!!l,text:l,color:'#8a95a3',font:{size:10}},
+  grid:{color:'rgba(0,0,0,.05)',drawBorder:false},ticks:{color:'#8a95a3',maxTicksLimit:7}});
+const sy = (mn=0,mx=null,l='')=>({min:mn,...(mx?{suggestedMax:mx}:{}),
+  title:{display:!!l,text:l,color:'#8a95a3',font:{size:10}},
+  grid:{color:'rgba(0,0,0,.05)',drawBorder:false},ticks:{color:'#8a95a3'}});
+function mkChart(id,cfg){
+  if(CREG[id]){try{CREG[id].destroy()}catch(_){}}
+  const c=document.getElementById(id); if(!c)return;
+  CREG[id]=new Chart(c.getContext('2d'),cfg); return CREG[id];
+}
+function LineC({id,labels,datasets,yMin=0,yMax=1.05,h='220px'}){
+  useEffect(()=>{
+    mkChart(id,{type:'line',data:{labels,datasets:datasets.map(d=>({...d,pointRadius:3,tension:0.35}))},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:lf}},scales:{x:sx(),y:sy(yMin,yMax)}}});
+    return()=>{if(CREG[id]){try{CREG[id].destroy()}catch(_){}delete CREG[id];}};
+  },[id,JSON.stringify(labels),JSON.stringify(datasets)]);
+  return <canvas id={id} style={{height:h}}></canvas>;
+}
+function BarC({id,labels,data,colors,h='170px',horiz=false}){
+  useEffect(()=>{
+    mkChart(id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors||'rgba(37,99,235,0.5)',borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:horiz?'y':'x',
+        plugins:{legend:{display:false}},scales:{x:sx(),y:sy(0)}}});
+    return()=>{if(CREG[id]){try{CREG[id].destroy()}catch(_){}delete CREG[id];}};
+  },[id,JSON.stringify(labels),JSON.stringify(data)]);
+  return <canvas id={id} style={{height:h}}></canvas>;
+}
+
+/* ─── API UTILITY ─────────────────────────────────────── */
+async function api(path,fallback,method='GET',body=null){
+  const s=window.__sess;
+  const opts={method,headers:{'X-User-Id':s?.user_id||'','X-User-Role':s?.role||''}};
+  if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
+  try{
+    const r=await fetch(API+path,opts);
+    if(!r.ok)throw new Error();
+    return await r.json();
+  }catch(_){return fallback;}
+}
+
+/* ─── SMALL COMPONENTS ────────────────────────────────── */
+function Kpi({lbl,val,sub,ico,cls}){
+  return <div className={`kcard ${cls||'kt'}`}>
+    <div className="kg-ico">{ico}</div>
+    <div className="kg-lbl">{lbl}</div>
+    <div className="kg-val">{val}</div>
+    {sub&&<div className="kg-sub">{sub}</div>}
+  </div>;
+}
+function Bdg({score}){
+  const cls=rb(score), lbl=rl(score);
+  return <span className={`badge ${cls}`}>{lbl}</span>;
+}
+function Fb({type,icon,html}){
+  return <div className={`fb f${type}`}>
+    <span>{icon}</span><span dangerouslySetInnerHTML={{__html:html}}/>
+  </div>;
+}
+function Skel({h='200px'}){
+  return <div className="skel" style={{height:h,margin:'8px 0'}}/>;
+}
+function Topics({items}){
+  return <div>{items.map(t=>(
+    <div className="trow" key={t.name}>
+      <span className="tnm">{t.name}</span>
+      <div className="ttrk"><div className="tfll" style={{width:`${t.acc*100}%`,background:rc(1-t.acc)}}></div></div>
+      <span className="tpct">{(t.acc*100).toFixed(0)}%</span>
+    </div>
+  ))}</div>;
+}
+function Gauge({score}){
+  const [pct,setPct]=useState(0);
+  useEffect(()=>{setTimeout(()=>setPct(score),100);},[score]);
+  const c=rc(score); const r=70; const circ=2*Math.PI*r;
+  const offset=circ*(1-pct);
+  return <div className="gwrap" style={{height:'170px'}}>
+    <svg width="170" height="170" style={{transform:'rotate(-90deg)'}}>
+      <circle cx="85" cy="85" r={r} fill="none" stroke="var(--surface2)" strokeWidth="10"/>
+      <circle cx="85" cy="85" r={r} fill="none" stroke={c} strokeWidth="10"
+        strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
+        style={{transition:'stroke-dashoffset 1s ease,stroke .5s'}}/>
+    </svg>
+    <div className="gctr">
+      <div className="gval" style={{color:c}}>{(score).toFixed(3)}</div>
+      <div className="glbl">Drift Score</div>
+    </div>
+  </div>;
+}
+
+/* ─── AUTH ────────────────────────────────────────────── */
+function Auth({onLogin}){
+  const [screen,setScreen]=useState('in');
+  const [role,setRole]=useState('instructor');
+  const [uid,setUid]=useState('');
+  const [pw,setPw]=useState('');
+  const [err,setErr]=useState('');
+  const [suRole,setSuRole]=useState('student');
+  const [suName,setSuName]=useState('');
+  const [suUid,setSuUid]=useState('');
+  const [suEmail,setSuEmail]=useState('');
+  const [suPw,setSuPw]=useState('');
+  const [suPw2,setSuPw2]=useState('');
+  const [suIns,setSuIns]=useState('');
+  const [suErr,setSuErr]=useState('');
+  const [suOk,setSuOk]=useState(false);
+
+  async function doLogin(){
+    setErr('');
+    if(!uid||!pw){setErr('Please enter your User ID and password.');return;}
+    const d=await api('/auth/login',null,'POST',{user_id:uid,password:pw});
+    if(d&&d.token){onLogin(d);return;}
+    setErr('Invalid credentials. Please check your User ID and password.');
+  }
+
+  async function doRegister(){
+    setSuErr('');setSuOk(false);
+    if(!suName||!suUid||!suEmail||!suPw){setSuErr('Fill all required fields.');return;}
+    if(suPw!==suPw2){setSuErr('Passwords do not match.');return;}
+    if(suPw.length<8){setSuErr('Password must be at least 8 characters.');return;}
+    if(suUid.length!==10){setSuErr('User ID must be exactly 10 characters (e.g. STU0000099).');return;}
+    const d=await api('/auth/register',null,'POST',{
+      user_id:suUid,name:suName,email:suEmail,password:suPw,
+      role:suRole,instructor_id:suRole==='student'?(suIns||'INS0000001'):null
+    });
+    if(d&&d.success){setSuOk(true);setTimeout(()=>setScreen('in'),1600);}
+    else setSuErr(d?.error||'Registration failed. User ID or email may already exist.');
+  }
+
+  const panel=(
+    <div className="auth-panel">
+      <div style={{position:'relative',zIndex:1}}>
+        <div className="auth-logo">Drift<span>Lens</span></div>
+        <div className="auth-tagline">Learning Intelligence Platform</div>
+      </div>
+      <div className="auth-quote" style={{position:'relative',zIndex:1}}>
+        "Detecting how students think — not just what they answer."
+      </div>
+      <div className="auth-features">
+        <div className="af"><div className="af-dot"/><span>3-model ensemble: Isolation Forest · Random Forest · ADWIN</span></div>
+        <div className="af"><div className="af-dot"/><span>Real-time drift detection via behavioural signals</span></div>
+        <div className="af"><div className="af-dot"/><span>10 quiz domains · 20 questions each</span></div>
+        <div className="af"><div className="af-dot"/><span>Instructor drill-down with full student analytics</span></div>
+      </div>
+    </div>
+  );
+
+  if(screen==='in') return (
+    <div className="auth-wrap"><div className="auth-card">{panel}
+      <div className="auth-form">
+        <div className="auth-title">Welcome back</div>
+        <div className="auth-sub">Sign in with your institutional ID.</div>
+        <div className="rtoggle">
+          <button className={`rbtn ${role==='instructor'?'on':''}`} onClick={()=>setRole('instructor')}>📊 Instructor</button>
+          <button className={`rbtn ${role==='student'?'on':''}`} onClick={()=>setRole('student')}>👤 Student</button>
+        </div>
+        {err&&<div className="aerr">{err}</div>}
+        <div className="field"><label className="flbl">User ID</label>
+          <input className="finput" value={uid} onChange={e=>setUid(e.target.value)}
+            placeholder={role==='instructor'?'INS0000001':'STU0000001'}/></div>
+        <div className="field"><label className="flbl">Password</label>
+          <input className="finput" type="password" value={pw} onChange={e=>setPw(e.target.value)}
+            placeholder="Your password" onKeyDown={e=>e.key==='Enter'&&doLogin()}/></div>
+        <button className="btn-p" onClick={doLogin}>Sign In →</button>
+        <div className="alink">No account? <a onClick={()=>setScreen('up')}>Create one</a></div>
+      </div></div></div>
+  );
+
+  return (
+    <div className="auth-wrap"><div className="auth-card">{panel}
+      <div className="auth-form">
+        <div className="auth-title">Create account</div>
+        <div className="auth-sub">All IDs are exactly 10 characters (e.g. STU0000099).</div>
+        <div className="rtoggle">
+          <button className={`rbtn ${suRole==='instructor'?'on':''}`} onClick={()=>setSuRole('instructor')}>📊 Instructor</button>
+          <button className={`rbtn ${suRole==='student'?'on':''}`} onClick={()=>setSuRole('student')}>👤 Student</button>
+        </div>
+        {suErr&&<div className="aerr">{suErr}</div>}
+        {suOk&&<div className="aok">✓ Account created! Redirecting to login…</div>}
+        <div className="frow">
+          <div className="field"><label className="flbl">Full Name</label>
+            <input className="finput" value={suName} onChange={e=>setSuName(e.target.value)} placeholder="Your name"/></div>
+          <div className="field"><label className="flbl">User ID (10 chars)</label>
+            <input className="finput" value={suUid} onChange={e=>setSuUid(e.target.value)}
+              placeholder={suRole==='instructor'?'INS0000099':'STU0000099'} maxLength={10}/></div>
+        </div>
+        <div className="field"><label className="flbl">Email</label>
+          <input className="finput" type="email" value={suEmail} onChange={e=>setSuEmail(e.target.value)} placeholder="you@institution.edu"/></div>
+        <div className="frow">
+          <div className="field"><label className="flbl">Password</label>
+            <input className="finput" type="password" value={suPw} onChange={e=>setSuPw(e.target.value)} placeholder="Min. 8 chars"/></div>
+          <div className="field"><label className="flbl">Confirm</label>
+            <input className="finput" type="password" value={suPw2} onChange={e=>setSuPw2(e.target.value)} placeholder="Repeat"/></div>
+        </div>
+        {suRole==='student'&&<div className="field"><label className="flbl">Instructor ID</label>
+          <input className="finput" value={suIns} onChange={e=>setSuIns(e.target.value)} placeholder="INS0000001"/></div>}
+        <button className="btn-p" onClick={doRegister}>Create Account →</button>
+        <div className="alink">Have an account? <a onClick={()=>setScreen('in')}>Sign in</a></div>
+      </div></div></div>
+  );
+}
+
+/* ─── CLASS OVERVIEW ──────────────────────────────────── */
+function ClassOverview({sess,onDrill}){
+  const [stu,setStu]=useState(null);
+  const [alrts,setAlrts]=useState([]);
+  useEffect(()=>{
+    api('/drift/class/all',{students:[]}).then(d=>setStu(d.students||[]));
+    api(`/alerts/${sess.user_id}`,{alerts:[]}).then(d=>setAlrts(d.alerts||[]));
+  },[]);
+  if(!stu)return <Skel h="350px"/>;
+  const crit=stu.filter(s=>s.drift_score>=0.7).length;
+  const warn=stu.filter(s=>s.drift_score>=0.4&&s.drift_score<0.7).length;
+  const stab=stu.filter(s=>s.drift_score<0.4).length;
+  return (<div>
+    <div className="kgrid">
+      <Kpi lbl="Students" val={stu.length} sub="Under monitoring" ico="👥" cls="kt"/>
+      <Kpi lbl="Critical" val={crit} sub="Score ≥ 0.70" ico="🚨" cls="kr"/>
+      <Kpi lbl="Warning" val={warn} sub="Score 0.40–0.69" ico="⚠️" cls="ka"/>
+      <Kpi lbl="Stable" val={stab} sub="Score < 0.40" ico="✅" cls="kg"/>
+    </div>
+    <div className="g73">
+      <div className="card">
+        <div className="card-hd">
+          <div className="card-tt"><div className="ci ci-b">🌡️</div>Student Drift Heatmap</div>
+          <span className="badge bb">Live</span>
+        </div>
+        <div className="card-body">
+          {stu.length===0?<div className="empty">No student data available</div>:
+          stu.map((s,i)=>(
+            <div className="srow" key={s.student_id} onClick={()=>onDrill(s.student_id)}>
+              <div className="sav" style={{background:PAL[i%PAL.length]}}>{(s.name||s.student_id).charAt(0)}</div>
+              <div><div className="snm">{s.name||s.student_id}</div><div className="sid">{s.student_id}</div></div>
+              <div className="btrk"><div className="bfll" style={{width:`${(s.drift_score||0)*100}%`,background:rc(s.drift_score||0)}}></div></div>
+              <div className="ssc" style={{color:rc(s.drift_score||0)}}>{(s.drift_score||0).toFixed(3)}</div>
+              <Bdg score={s.drift_score||0}/>
+              <span style={{fontSize:'.72rem',color:'var(--ink-muted)',marginLeft:'4px'}}>→</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-hd"><div className="card-tt"><div className="ci ci-r">🚨</div>Recent Alerts</div></div>
+        <div className="card-body" style={{maxHeight:'300px',overflowY:'auto'}}>
+          {alrts.length===0?<div className="empty">No alerts</div>:alrts.slice(0,6).map((a,i)=>(
+            <div className="alrt" key={i}>
+              <div className={`adot ${a.drift_score>=0.7?'adr':'ada'}`}/>
+              <div>
+                <div style={{display:'flex',gap:'7px',alignItems:'center',marginBottom:'2px'}}>
+                  <span className="asid">{a.student_name}</span>
+                  <span className={`badge ${a.drift_score>=0.7?'br':'ba'}`}>{(a.drift_score||0).toFixed(3)}</span>
+                </div>
+                <div className="amsg">{a.message}</div>
+                <div className="atm">{new Date(a.triggered_at).toLocaleString()}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>);
+}
+
+/* ─── DRILL DOWN ──────────────────────────────────────── */
+function DrillDown({sess}){
+  const [students,setStudents]=useState([]);
+  const [sid,setSid]=useState('');
+  const [data,setData]=useState(null);
+  const [hist,setHist]=useState([]);
+
+  useEffect(()=>{
+    api('/students',{students:[]}).then(d=>{
+      const s=d.students||[];
+      setStudents(s);
+      if(s.length>0&&!sid)setSid(s[0].user_id);
+    });
+  },[]);
+
+  useEffect(()=>{
+    if(!sid)return;
+    setData(null);
+    api(`/drift/${sid}`,{student_id:sid,drift_score:0,drift_label:'Stable',details:{}}).then(setData);
+    api(`/history/${sid}`,{history:[]}).then(d=>setHist(d.history||[]));
+  },[sid]);
+
+  if(students.length===0)return <Skel h="400px"/>;
+  const score=data?.drift_score||0;
+  const f=data?.details?.features||{};
+  const topics=[{name:'Data Structures',acc:0.82},{name:'Algorithms',acc:0.65},{name:'OOP',acc:0.74},{name:'DBMS',acc:0.51},{name:'Operating Systems',acc:0.60}];
+  const histLabels=hist.map(h=>h.calculated_at?.substring(5,10)||'');
+  const histData=hist.map(h=>h.drift_score||0);
+
+  return (<div>
+    <div className="dd-student-select">
+      <span style={{fontSize:'.7rem',letterSpacing:'.1em',textTransform:'uppercase',color:'var(--ink-muted)'}}>Select Student</span>
+      <select className="sel" value={sid} onChange={e=>setSid(e.target.value)}>
+        {students.map(s=>(
+          <option key={s.user_id} value={s.user_id}>{s.name} ({s.user_id})</option>
+        ))}
+      </select>
+      {data&&<Bdg score={score}/>}
+    </div>
+    {!data?<Skel h="350px"/>:(
+    <div>
+      <div className="kgrid k3">
+        <Kpi lbl="Drift Score" val={score.toFixed(3)} sub={rl(score)} ico="📊" cls={score>=0.7?'kr':score>=0.4?'ka':'kg'}/>
+        <Kpi lbl="Recent Accuracy" val={`${((f.accuracy_recent||0.7)*100).toFixed(0)}%`} sub="Last 10 responses" ico="🎯" cls="kt"/>
+        <Kpi lbl="Avg Response Time" val={`${(f.avg_time_recent||45).toFixed(0)}s`} sub="Recent window" ico="⏱" cls="ka"/>
+      </div>
+      <div style={{margin:'10px 0'}}>
+        {score>=0.7&&<Fb type="d" icon="🚨" html={`<strong>${data.name||sid} requires immediate intervention.</strong> Critical drift detected. Schedule 1-on-1 review session.`}/>}
+        {score>=0.4&&score<0.7&&<Fb type="w" icon="⚠️" html={`<strong>Early warning for ${data.name||sid}.</strong> Monitor closely over the next 48 hours. Consider peer support.`}/>}
+        {score<0.4&&<Fb type="s" icon="✅" html={`<strong>${data.name||sid} is performing well.</strong> Engagement patterns indicate genuine learning behaviour.`}/>}
+      </div>
+      <div className="g2">
+        <div className="card">
+          <div className="card-hd"><div className="card-tt"><div className="ci ci-b">📉</div>Drift Score Timeline</div></div>
+          <div className="card-body">
+            {hist.length>0?
+              <LineC id="drillTL" labels={histLabels} datasets={[
+                {label:'Drift Score',data:histData,borderColor:rc(score),backgroundColor:rc(score)+'18',borderWidth:2.5,fill:true},
+                {label:'Critical Threshold',data:histData.map(()=>0.7),borderColor:'rgba(220,38,38,.4)',borderDash:[6,4],borderWidth:1.5,pointRadius:0},
+              ]}/>
+            :<div className="empty">No history yet — complete a quiz to generate drift data</div>}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-hd"><div className="card-tt"><div className="ci ci-g">📚</div>Topic Accuracy</div></div>
+          <div className="card-body"><Topics items={topics}/></div>
+        </div>
+      </div>
+      <div className="card" style={{marginTop:'14px'}}>
+        <div className="card-hd"><div className="card-tt"><div className="ci ci-v">🤖</div>Model Breakdown</div></div>
+        <div className="card-body">
+          {[
+            {n:'Isolation Forest',lib:'sklearn / PyOD',score:data.details?.isolation_forest_score||0,w:'35%',c:'#2563eb'},
+            {n:'Random Forest',lib:'sklearn',score:data.details?.random_forest_score||0,w:'35%',c:'#0891b2'},
+            {n:'ADWIN Detector',lib:'River / pure-Python',score:data.details?.adwin_detected?0.85:0.12,w:'30%',c:'#7c3aed'},
+          ].map(m=>(
+            <div className="model-row" key={m.n}>
+              <div style={{minWidth:'160px'}}>
+                <div className="model-name">{m.n}</div>
+                <div className="model-lib">{m.lib} · weight {m.w}</div>
+              </div>
+              <div className="model-bar-wrap">
+                <div className="model-bar" style={{width:`${m.score*100}%`,background:rc(m.score)}}/>
+              </div>
+              <div className="model-score" style={{color:rc(m.score),minWidth:'44px',textAlign:'right'}}>{m.score.toFixed(3)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    )}
+  </div>);
+}
+
+/* ─── ALERT CENTRE ────────────────────────────────────── */
+function AlertCentre({sess}){
+  const [alrts,setAlrts]=useState(null);
+  useEffect(()=>{api(`/alerts/${sess.user_id}`,{alerts:[]}).then(d=>setAlrts(d.alerts||[]));},[]);
+  if(!alrts)return <Skel h="300px"/>;
+  const crit=alrts.filter(a=>a.drift_score>=0.7).length;
+  const warn=alrts.length-crit;
+  return (<div>
+    <div className="kgrid k3">
+      <Kpi lbl="Critical" val={crit} sub="Score ≥ 0.70" ico="🚨" cls="kr"/>
+      <Kpi lbl="Warnings" val={warn} sub="Score 0.40–0.69" ico="⚠️" cls="ka"/>
+      <Kpi lbl="Total" val={alrts.length} sub="All time" ico="📋" cls="kt"/>
+    </div>
+    <div className="card">
+      <div className="card-hd"><div className="card-tt"><div className="ci ci-r">🚨</div>All Drift Alerts</div>
+        <span className="badge br">{alrts.length} total</span></div>
+      <div className="card-body" style={{maxHeight:'520px',overflowY:'auto'}}>
+        {alrts.length===0?<div className="empty">No alerts triggered yet. All students stable.</div>:
+        alrts.map((a,i)=>(
+          <div className="alrt" key={i}>
+            <div className={`adot ${a.drift_score>=0.7?'adr':'ada'}`}/>
+            <div style={{flex:1}}>
+              <div style={{display:'flex',gap:'8px',alignItems:'center',marginBottom:'3px'}}>
+                <span className="asid">{a.student_name} <span style={{fontWeight:400,color:'var(--ink-muted)',fontSize:'.72rem',fontFamily:'var(--mono)'}}>{a.student_id}</span></span>
+                <span className={`badge ${a.drift_score>=0.7?'br':'ba'}`}>{(a.drift_score||0).toFixed(3)}</span>
+              </div>
+              <div className="amsg">{a.message}</div>
+              <div className="atm">{new Date(a.triggered_at).toLocaleString()}</div>
+            </div>
+            <span className={`badge ${a.drift_score>=0.7?'br':'ba'}`} style={{alignSelf:'flex-start',flexShrink:0}}>
+              {a.drift_score>=0.7?'Critical':'Warning'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>);
+}
+
+/* ─── STUDENT QUIZ LIST ───────────────────────────────── */
+function QuizList({sess,onStartQuiz}){
+  const [quizzes,setQuizzes]=useState(null);
+  useEffect(()=>{
+    api('/quizzes/assigned',{quizzes:[]}).then(d=>setQuizzes(d.quizzes||[]));
+  },[]);
+  if(!quizzes)return <Skel h="300px"/>;
+  const now=new Date();
+  const active=quizzes.filter(q=>new Date(q.expires_at)>now);
+  const expired=quizzes.filter(q=>new Date(q.expires_at)<=now);
+
+  const domainColors={'Data Structures':'#2563eb','Algorithms':'#0891b2','OOP Concepts':'#7c3aed',
+    'DBMS':'#d97706','Operating Systems':'#16a34a','Networking':'#dc2626',
+    'Machine Learning':'#0f766e','Web Technologies':'#9333ea','Cybersecurity':'#b45309','Software Engineering':'#4f46e5'};
+
+  function formatExpiry(d){
+    const diff=new Date(d)-now;
+    const days=Math.floor(diff/86400000);
+    const hrs=Math.floor((diff%86400000)/3600000);
+    if(days>0)return `${days}d ${hrs}h remaining`;
+    if(hrs>0)return `${hrs}h remaining`;
+    return 'Expires soon';
+  }
+
+  return (<div>
+    <div className="kgrid k3">
+      <Kpi lbl="Assigned" val={quizzes.length} sub="Total tests" ico="📋" cls="kt"/>
+      <Kpi lbl="Active" val={active.length} sub="Available now" ico="⏰" cls="kg"/>
+      <Kpi lbl="Completed" val={quizzes.filter(q=>q.completed_at).length} sub="Finished" ico="✅" cls="bb"/>
+    </div>
+    {active.length>0&&<>
+      <div style={{fontSize:'.8rem',fontWeight:600,letterSpacing:'.06em',textTransform:'uppercase',color:'var(--ink-muted)',margin:'0 0 12px'}}>Active Tests</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:'14px',marginBottom:'24px'}}>
+        {active.map(q=>{
+          const done=!!q.completed_at;
+          const col=domainColors[q.domain]||'#2563eb';
+          return <div key={q.quiz_id} className={`quiz-card ${done?'completed':''}`}
+            style={done?{borderColor:'rgba(22,163,74,.3)'}:{}}>
+            <div className="qc-domain" style={{color:col}}>{q.domain}</div>
+            <div className="qc-title">{q.title}</div>
+            <div className="qc-meta">
+              <span className="qc-pill">📝 20 questions</span>
+              <span className="qc-pill">⏱ {q.duration_minutes} min</span>
+              {done&&<span className="qc-pill" style={{color:'var(--green)'}}>✓ Score: {q.last_score||0}/20</span>}
+            </div>
+            <div className="qc-act">
+              <div style={{fontSize:'.74rem',color:new Date(q.expires_at)-now<86400000?'var(--red)':'var(--ink-muted)'}}>
+                🕐 {formatExpiry(q.expires_at)}
+              </div>
+              <button className={`btn-sm ${done?'outline':''}`}
+                onClick={()=>!done&&onStartQuiz(q)}>
+                {done?'View Results':'Start Test →'}
+              </button>
+            </div>
+          </div>;
+        })}
+      </div>
+    </>}
+    {expired.length>0&&<>
+      <div style={{fontSize:'.8rem',fontWeight:600,letterSpacing:'.06em',textTransform:'uppercase',color:'var(--ink-muted)',margin:'0 0 12px'}}>Expired Tests</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:'14px'}}>
+        {expired.map(q=>(
+          <div key={q.quiz_id} className="quiz-card expired">
+            <div className="qc-domain">{q.domain}</div>
+            <div className="qc-title">{q.title}</div>
+            <div className="qc-meta">
+              <span className="qc-pill">📝 20 questions</span>
+              <span className="badge br" style={{fontSize:'.6rem'}}>Expired</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>}
+    {quizzes.length===0&&<div className="empty" style={{padding:'60px 20px'}}>No quizzes assigned yet.</div>}
+  </div>);
+}
+
+/* ─── QUIZ MODULE ─────────────────────────────────────── */
+function Quiz({sess}){
+  const [mode,setMode]=useState('list'); // list | taking | done
+  const [activeQuiz,setActiveQuiz]=useState(null);
+  const [questions,setQuestions]=useState([]);
+  const [qi,setQi]=useState(0);
+  const [sel,setSel]=useState(null);
+  const [sub,setSub]=useState(false);
+  const [ret,setRet]=useState(0);
+  const [timer,setTimer]=useState(0);
+  const [results,setResults]=useState([]);
+  const tref=useRef(null);
+  const t0=useRef(Date.now());
+
+  function startQuiz(quiz){
+    setActiveQuiz(quiz);
+    setQuestions([]);setQi(0);setSel(null);setSub(false);setRet(0);setResults([]);setTimer(0);
+    api(`/quizzes/${quiz.quiz_id}/questions`,{questions:[]}).then(d=>{
+      setQuestions(d.questions||[]);
+      setMode('taking');
+    });
+  }
+
+  useEffect(()=>{
+    if(mode!=='taking'||questions.length===0)return;
+    t0.current=Date.now();setTimer(0);
+    tref.current=setInterval(()=>setTimer(Math.floor((Date.now()-t0.current)/1000)),500);
+    return()=>clearInterval(tref.current);
+  },[qi,mode,questions.length]);
+
+  function doSubmit(){
+    if(sel===null||sub||!questions[qi])return;
+    clearInterval(tref.current);
+    const tt=Math.floor((Date.now()-t0.current)/1000);
+    const q=questions[qi];
+    const ok=sel===q.correct?1:0;
+    setSub(true);
+    const newResults=[...results,{qi,sel,ok,time:tt,ret}];
+    setResults(newResults);
+    api('/interactions/log',null,'POST',{
+      student_id:sess.user_id,quiz_id:activeQuiz.quiz_id,
+      question_id:q.id,answer_given:['A','B','C','D'][sel],
+      time_taken_seconds:tt,retry_count:ret,is_correct:ok
+    });
+    setTimeout(()=>{
+      if(qi<questions.length-1){setSel(null);setSub(false);setRet(0);setQi(i=>i+1);}
+      else{
+        const sc=newResults.filter(r=>r.ok).length;
+        api('/quiz/complete',null,'POST',{student_id:sess.user_id,quiz_id:activeQuiz.quiz_id,score:sc,total:questions.length});
+        setMode('done');
+      }
+    },1400);
+  }
+
+  function doRetry(){setSel(null);setSub(false);setRet(r=>r+1);}
+
+  if(mode==='list')return <QuizList sess={sess} onStartQuiz={startQuiz}/>;
+
+  if(mode==='done'){
+    const score=results.filter(r=>r.ok).length;
+    const pct=(score/results.length)*100;
+    return (
+      <div className="card" style={{marginTop:'16px'}}>
+        <div className="card-body" style={{textAlign:'center',padding:'52px 24px'}}>
+          <div style={{fontSize:'3rem',marginBottom:'14px'}}>🎓</div>
+          <div style={{fontSize:'1.5rem',fontWeight:'700',color:'var(--ink)',marginBottom:'6px',letterSpacing:'-.03em'}}>
+            {activeQuiz.title} — Complete
+          </div>
+          <div style={{color:'var(--ink-muted)',fontSize:'.9rem',marginBottom:'24px'}}>
+            Score: <strong style={{color:'var(--ink)'}}>{score} / {results.length}</strong> &nbsp;·&nbsp; {pct.toFixed(0)}%
+          </div>
+          <div style={{display:'inline-block',padding:'16px 32px',background:'var(--bg)',borderRadius:'var(--rm)',
+            border:'1px solid var(--border)',marginBottom:'24px'}}>
+            <div style={{fontSize:'2.5rem',fontWeight:'700',color:pct>=70?'var(--green)':pct>=50?'var(--amber)':'var(--red)',letterSpacing:'-.04em'}}>{pct.toFixed(0)}%</div>
+            <div style={{fontSize:'.7rem',textTransform:'uppercase',letterSpacing:'.1em',color:'var(--ink-muted)',marginTop:'2px'}}>
+              {pct>=70?'Well done!':pct>=50?'Keep practising':'Review required'}
+            </div>
+          </div>
+          <div><Fb type="i" icon="💡" html="Your response time, retry count, and accuracy have been logged to the drift engine for analysis."/></div>
+          <button className="btn-p" style={{marginTop:'18px',width:'auto',padding:'9px 28px'}}
+            onClick={()=>{setMode('list');setActiveQuiz(null);}}>← Back to Quiz List</button>
+        </div>
+      </div>
+    );
+  }
+
+  if(questions.length===0)return <Skel h="300px"/>;
+  const q=questions[qi];
+  const optCls=i=>{
+    if(!sub)return sel===i?'qopt qs':'qopt';
+    if(i===q.correct)return 'qopt qok';
+    if(i===sel&&i!==q.correct)return 'qopt qwrong';
+    return 'qopt';
+  };
+
+  return (<div>
+    <div style={{display:'flex',alignItems:'center',gap:'12px',marginBottom:'8px',flexWrap:'wrap'}}>
+      <div style={{fontSize:'.88rem',fontWeight:600,color:'var(--ink)'}}>{activeQuiz.title}</div>
+      <span className="badge bb">{activeQuiz.domain}</span>
+      <span className="timer-pill">⏱ {timer}s</span>
+      <button className="btn-sm outline" style={{marginLeft:'auto'}} onClick={()=>setMode('list')}>✕ Exit</button>
+    </div>
+    <div className="qprog"><div className="qprog-f" style={{width:`${(qi/questions.length)*100}%`}}/></div>
+    <div className="g2">
+      <div className="card">
+        <div className="card-hd">
+          <div className="card-tt"><div className="ci ci-b">❓</div>Question {qi+1} of {questions.length}</div>
+        </div>
+        <div className="card-body">
+          <p style={{fontSize:'1rem',color:'var(--ink)',lineHeight:'1.7',marginBottom:'18px',fontWeight:'500'}}>{q.text}</p>
+          {q.options.map((o,i)=>(
+            <div key={i} className={optCls(i)} onClick={()=>{if(!sub)setSel(i);}}>
+              <div className="qkey">{['A','B','C','D'][i]}</div>{o}
+            </div>
+          ))}
+          <div style={{display:'flex',gap:'9px',marginTop:'16px',flexWrap:'wrap'}}>
+            <button className="qbtn" onClick={doSubmit} disabled={sel===null||sub}>Submit Answer</button>
+            {!sub&&<button className="qbtn-g" onClick={doRetry}>Try Again ({ret})</button>}
+          </div>
+          {sub&&<div style={{marginTop:'12px'}}>
+            {sel===q.correct
+              ?<Fb type="s" icon="✓" html="<strong>Correct!</strong> Well done."/>
+              :<Fb type="d" icon="✗" html={`<strong>Incorrect.</strong> The correct answer was option ${['A','B','C','D'][q.correct]}.`}/>}
+          </div>}
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-hd"><div className="card-tt"><div className="ci ci-b">📊</div>Session Progress</div></div>
+        <div className="card-body">
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px',marginBottom:'16px'}}>
+            <div style={{textAlign:'center',padding:'12px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
+              <div style={{fontSize:'1.6rem',fontWeight:700,color:'var(--green)'}}>{results.filter(r=>r.ok).length}</div>
+              <div style={{fontSize:'.66rem',textTransform:'uppercase',letterSpacing:'.1em',color:'var(--ink-muted)',marginTop:'2px'}}>Correct</div>
+            </div>
+            <div style={{textAlign:'center',padding:'12px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
+              <div style={{fontSize:'1.6rem',fontWeight:700,color:'var(--red)'}}>{results.filter(r=>!r.ok).length}</div>
+              <div style={{fontSize:'.66rem',textTransform:'uppercase',letterSpacing:'.1em',color:'var(--ink-muted)',marginTop:'2px'}}>Incorrect</div>
+            </div>
+          </div>
+          <div style={{marginBottom:'12px'}}>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:'.76rem',color:'var(--ink-muted)',marginBottom:'5px'}}>
+              <span>Progress</span><span>{qi}/{questions.length} answered</span>
+            </div>
+            <div className="btrk"><div className="bfll" style={{width:`${(qi/questions.length)*100}%`,background:'var(--accent)'}}/></div>
+          </div>
+          <div style={{fontSize:'.78rem',color:'var(--ink-muted)',lineHeight:1.8}}>
+            <div>⏱ Current question: <strong style={{color:'var(--ink)'}}>{timer}s</strong></div>
+            <div>🔁 Retries this question: <strong style={{color:'var(--ink)'}}>{ret}</strong></div>
+            <div>📋 Remaining: <strong style={{color:'var(--ink)'}}>{questions.length-qi-1}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>);
+}
+
+/* ─── STUDENT DASHBOARD ───────────────────────────────── */
+function MyDash({sess}){
+  const [driftData,setDriftData]=useState(null);
+  const [hist,setHist]=useState([]);
+  useEffect(()=>{
+    api(`/drift/${sess.user_id}`,{drift_score:0.1,drift_label:'Stable',details:{}}).then(setDriftData);
+    api(`/history/${sess.user_id}`,{history:[]}).then(d=>setHist(d.history||[]));
+  },[]);
+  const score=driftData?.drift_score||0;
+  const topics=[{name:'Data Structures',acc:0.82},{name:'Algorithms',acc:0.67},{name:'OOP',acc:0.75},{name:'DBMS',acc:0.53},{name:'OS Concepts',acc:0.61}];
+  return (<div>
+    <div className="kgrid k3">
+      <Kpi lbl="Drift Score" val={score.toFixed(3)} sub={rl(score)} ico="📊" cls={score>=0.7?'kr':score>=0.4?'ka':'kg'}/>
+      <Kpi lbl="Tests Assigned" val="10" sub="Across all domains" ico="📋" cls="kt"/>
+      <Kpi lbl="Status" val={score<0.4?'Stable':score<0.7?'Watch':'At Risk'} sub="Current standing" ico="🎯" cls={score>=0.7?'kr':score>=0.4?'ka':'kg'}/>
+    </div>
+    <div className="g2">
+      <div className="card">
+        <div className="card-hd"><div className="card-tt"><div className="ci ci-b">📊</div>Your Drift Score</div></div>
+        <div className="card-body" style={{display:'flex',flexDirection:'column',alignItems:'center',gap:'14px'}}>
+          <Gauge score={score}/>
+          <Bdg score={score}/>
+          <div style={{fontSize:'.84rem',color:'var(--ink-muted)',textAlign:'center',lineHeight:1.6}}>
+            {score<0.4?'Your learning patterns are healthy and consistent.'
+              :score<0.7?'Some patterns suggest reduced engagement. Focus on the flagged topics.'
+              :'Concerning patterns detected. Please speak with your instructor.'}
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-hd"><div className="card-tt"><div className="ci ci-g">📚</div>Topic Accuracy</div></div>
+        <div className="card-body"><Topics items={topics}/></div>
+      </div>
+    </div>
+    {hist.length>0&&<div className="card" style={{marginTop:'14px'}}>
+      <div className="card-hd"><div className="card-tt"><div className="ci ci-b">📈</div>Drift History</div></div>
+      <div className="card-body">
+        <LineC id="myHist" labels={hist.map(h=>h.calculated_at?.substring(5,10)||'')}
+          datasets={[
+            {label:'Your Drift Score',data:hist.map(h=>h.drift_score||0),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.06)',borderWidth:2.5,fill:true},
+            {label:'Critical Threshold',data:hist.map(()=>0.7),borderColor:'rgba(220,38,38,.4)',borderDash:[6,4],borderWidth:1.5,pointRadius:0},
+          ]}/>
+      </div>
+    </div>}
+    <div style={{margin:'14px 0'}}>
+      {score>=0.7&&<><Fb type="d" icon="⚡" html="<strong>Speed Alert:</strong> Recent responses much faster than your baseline."/>
+        <Fb type="d" icon="🎲" html="<strong>High Entropy:</strong> Random-looking answer patterns detected."/></>}
+      {score>=0.4&&score<0.7&&<Fb type="w" icon="⚠️" html="<strong>Pace increase noted.</strong> Take more time with each question."/>}
+      {score<0.4&&<Fb type="s" icon="🟢" html="No concerning behaviour. Keep up the consistent work!"/>}
+    </div>
+  </div>);
+}
+
+/* ─── INSTRUCTOR QUIZ MANAGEMENT ─────────────────────── */
+function InstructorQuiz({sess}){
+  const quizDomains=[
+    {id:'QZ001',title:'Data Structures Fundamentals',domain:'Data Structures',duration:30,students:12},
+    {id:'QZ002',title:'Algorithms & Complexity',domain:'Algorithms',duration:35,students:12},
+    {id:'QZ003',title:'Object-Oriented Programming',domain:'OOP Concepts',duration:25,students:12},
+    {id:'QZ004',title:'Database Management Systems',domain:'DBMS',duration:30,students:12},
+    {id:'QZ005',title:'Operating Systems',domain:'Operating Systems',duration:30,students:12},
+    {id:'QZ006',title:'Computer Networks',domain:'Networking',duration:30,students:12},
+    {id:'QZ007',title:'Machine Learning Basics',domain:'Machine Learning',duration:35,students:12},
+    {id:'QZ008',title:'Web Development',domain:'Web Technologies',duration:25,students:12},
+    {id:'QZ009',title:'Cybersecurity Fundamentals',domain:'Cybersecurity',duration:30,students:12},
+    {id:'QZ010',title:'Software Engineering Principles',domain:'Software Engineering',duration:25,students:12},
+  ];
+  const domainColors={'Data Structures':'#2563eb','Algorithms':'#0891b2','OOP Concepts':'#7c3aed',
+    'DBMS':'#d97706','Operating Systems':'#16a34a','Networking':'#dc2626',
+    'Machine Learning':'#0f766e','Web Technologies':'#9333ea','Cybersecurity':'#b45309','Software Engineering':'#4f46e5'};
+  return (<div>
+    <div className="kgrid k3">
+      <Kpi lbl="Total Quizzes" val="10" sub="Across all domains" ico="📋" cls="kt"/>
+      <Kpi lbl="Students Assigned" val="12" sub="Per quiz" ico="👥" cls="kg"/>
+      <Kpi lbl="Questions Each" val="20" sub="Per test" ico="❓" cls="bb"/>
+    </div>
+    <div className="card">
+      <div className="card-hd"><div className="card-tt"><div className="ci ci-b">📋</div>Quiz Repository</div>
+        <span className="badge bb">10 active</span></div>
+      <div className="card-body" style={{padding:0}}>
+        <table className="rtbl">
+          <thead><tr><th>Quiz ID</th><th>Title</th><th>Domain</th><th>Duration</th><th>Questions</th><th>Assigned</th><th>Status</th></tr></thead>
+          <tbody>{quizDomains.map(q=>(
+            <tr key={q.id}>
+              <td className="rid">{q.id}</td>
+              <td style={{fontWeight:600,color:'var(--ink)'}}>{q.title}</td>
+              <td><span style={{color:domainColors[q.domain]||'var(--accent)',fontWeight:500,fontSize:'.8rem'}}>{q.domain}</span></td>
+              <td><span className="qc-pill">{q.duration} min</span></td>
+              <td>20</td>
+              <td>{q.students} students</td>
+              <td><span className="badge bg">Active</span></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>);
+}
+
+/* ─── MAIN APP ────────────────────────────────────────── */
+const VIEWS_INS=[
+  {id:'class-overview',lbl:'Class Overview',ic:'📊',ey:'Instructor'},
+  {id:'drill-down',lbl:'Student Drill-Down',ic:'🔍',ey:'Instructor'},
+  {id:'alert-centre',lbl:'Alert Centre',ic:'🚨',ey:'Instructor'},
+  {id:'quiz-mgmt',lbl:'Quiz Management',ic:'📋',ey:'Tools'},
+];
+const VIEWS_STU=[
+  {id:'my-dashboard',lbl:'My Dashboard',ic:'📈',ey:'Student'},
+  {id:'quiz',lbl:'My Quizzes',ic:'📝',ey:'Student'},
+];
+const SUBS={
+  'class-overview':'Real-time behavioural drift monitoring across all enrolled students.',
+  'drill-down':'Select a student to analyse their full behavioural drift profile.',
+  'alert-centre':'All triggered drift alerts — sorted by severity and time.',
+  'quiz-mgmt':'Manage and monitor all assigned quizzes across domains.',
+  'my-dashboard':'Your personal drift score, history, and topic performance.',
+  'quiz':'Your assigned tests — start a quiz to generate drift signals.',
+};
+
+function App(){
+  const [sess,setSess]=useState(null);
+  const [view,setView]=useState('');
+  const [apiOk,setApiOk]=useState(null);
+  const [clock,setClock]=useState('');
+
+  useEffect(()=>{
+    const t=()=>setClock(new Date().toLocaleTimeString());
+    t(); const id=setInterval(t,1000); return()=>clearInterval(id);
+  },[]);
+
+  function login(s){
+    setSess(s); window.__sess=s;
+    setView(s.role==='instructor'?'class-overview':'my-dashboard');
+    fetch(`${API}/health`).then(r=>setApiOk(r.ok)).catch(()=>setApiOk(false));
+  }
+  function logout(){setSess(null);window.__sess=null;setView('');}
+
+  if(!sess)return <Auth onLogin={login}/>;
+
+  const navs=sess.role==='instructor'?VIEWS_INS:VIEWS_STU;
+  const cur=navs.find(v=>v.id===view)||navs[0];
+
+  const renderView=()=>{
+    switch(view){
+      case 'class-overview': return <ClassOverview sess={sess} onDrill={sid=>{setView('drill-down');}}/>;
+      case 'drill-down':     return <DrillDown sess={sess}/>;
+      case 'alert-centre':   return <AlertCentre sess={sess}/>;
+      case 'quiz-mgmt':      return <InstructorQuiz sess={sess}/>;
+      case 'my-dashboard':   return <MyDash sess={sess}/>;
+      case 'quiz':           return <Quiz sess={sess}/>;
+      default:               return null;
+    }
+  };
+
+  return (
+    <div className="shell">
+      <aside className="sb">
+        <div className="sb-brand">
+          <div className="sb-logo">Drift<span>Lens</span></div>
+          <div className="sb-ver">v2.0 · Analytics Platform</div>
+        </div>
+        <div className="sb-user">
+          <div className="sb-av" style={{background:sess.role==='instructor'?'#2563eb':'#0891b2'}}>
+            {(sess.name||'U').charAt(0)}</div>
+          <div style={{minWidth:0}}>
+            <div className="sb-nm">{sess.name}</div>
+            <div className="sb-rl">{sess.user_id}</div>
+          </div>
+        </div>
+        <div className="sb-sec">{sess.role==='instructor'?'Instructor Tools':'My Learning'}</div>
+        {navs.map(v=>(
+          <div key={v.id} className={`nv ${view===v.id?'on':''}`} onClick={()=>setView(v.id)}>
+            <span className="nv-ic">{v.ic}</span>{v.lbl}
+          </div>
+        ))}
+        <div className="sb-bot">
+          <div className="status">
+            <div className="sdot" style={{background:apiOk===null?'#d97706':apiOk?'#16a34a':'#d97706'}}/>
+            <span>{apiOk===null?'Connecting…':apiOk?'API Connected':'Demo Mode'}</span>
+          </div>
+          <div className="status" style={{marginTop:'2px'}}>
+            <span style={{fontFamily:'var(--mono)',fontSize:'.68rem'}}>{clock}</span>
+          </div>
+          <button className="logout" onClick={logout}>↩ Sign Out</button>
+        </div>
+      </aside>
+      <div className="main">
+        <div className="topbar">
+          <div style={{flex:1}}>
+            <div className="tb-ey">{cur?.ey||''}</div>
+            <div className="tb-tt">{cur?.lbl||''}</div>
+          </div>
+          <div className="tb-time">{clock}</div>
+          <button className="rfbtn" onClick={()=>setView(v=>v)}>↻ Refresh</button>
+        </div>
+        <div className="content" key={view}>
+          <div className="ph">
+            <h1>{cur?.lbl||''}</h1>
+            <div className="ph-rule"/>
+            <div className="ph-sub">{SUBS[view]||''}</div>
+          </div>
+          {renderView()}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
